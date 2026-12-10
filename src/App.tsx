@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Alert, AlertDescription, Button, Page, PageHeader, Section, Stack } from '@coditas-ai/sunset-ui'
 
 const defaultBacklog: string[] = ['Change color to hot pink']
 
@@ -43,32 +44,33 @@ export default function App({ backlog = defaultBacklog }: { backlog?: string[] }
   }
 
   return (
-    <main>
-      <div>
-        <h1>TETRIS</h1>
-        {auth.status === 'out' && (
-          <div className="auth">
-            {loginFailed && <p role="alert">Login failed. Please try again.</p>}
-            <a href="/auth/login">Login with Coditas</a>
-          </div>
-        )}
-        {auth.status === 'in' && (
-          <div className="auth">
-            <span>{auth.user.name || auth.user.email}</span>{' '}
-            <button type="button" onClick={() => void logout()}>
-              Logout
-            </button>
-          </div>
-        )}
-        <section className="backlog">
-          <h2>Backlog</h2>
-          <ul>
-            {backlog.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
-      </div>
-    </main>
+    <Page>
+      <PageHeader title="TETRIS" />
+      <Section>
+        <Stack>
+          {auth.status === 'out' && loginFailed && (
+            <Alert variant="destructive">
+              <AlertDescription>Login failed. Please try again.</AlertDescription>
+            </Alert>
+          )}
+          {auth.status === 'out' && <Button href="/auth/login">Login with Coditas</Button>}
+          {auth.status === 'in' && (
+            <Stack direction="row" align="center">
+              <span>{auth.user.name || auth.user.email}</span>
+              <Button variant="secondary" onClick={() => void logout()}>
+                Logout
+              </Button>
+            </Stack>
+          )}
+        </Stack>
+      </Section>
+      <Section title="Backlog">
+        <ul>
+          {backlog.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </Section>
+    </Page>
   )
 }
