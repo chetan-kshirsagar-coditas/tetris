@@ -36,3 +36,7 @@ sh scripts/npm-login.sh && npm ci
 ```
 
 and must define the secret `NPM_THERIXAI_PASSWORD` (the password of the read-only `ci-reader` account). The script reads it only from that environment variable.
+
+## Sunset UI migration result
+
+The screens are rebuilt from `@coditas-ai/sunset-ui` components. The hot pink background was dropped: Sunset components are sealed (no `className`/`style`), raw colours and CSS overrides are forbidden by the Sunset ESLint rules, and Sunset offers no sanctioned way to keep a custom page colour, so the app now uses the Sunset theme background. The old styling tests (`background.test.tsx`, `backlog-style.test.tsx`, `backlog-styles.test.ts`) were updated to match, and Sunset behaviour tests were added.

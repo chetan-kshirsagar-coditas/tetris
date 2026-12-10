@@ -57,7 +57,7 @@ describe('t5 final verification', () => {
     expect(ignore).toMatch(/^\.env/m);
     const pat = /(_authToken\s*=\s*[A-Za-z0-9_-]{8,}|npm_[A-Za-z0-9]{30,}|ghp_[A-Za-z0-9]{30,}|password\s*[:=]\s*['"][^'"]{4,}['"])/i;
     const bad = walk(root).filter((f) => {
-      if (/(^|[\/])\.env(\.|$)/.test(f.slice(root.length)) || f.endsWith('.npmrc')) return false;
+      if (/(^|[/\\])\.env(\.|$)/.test(f.slice(root.length)) || f.endsWith('.npmrc')) return false;
       if (/\.(png|ico|svg|woff2?|lock)$|package-lock/.test(f) || f.includes('.test.')) return false;
       return pat.test(readFileSync(f, 'utf8'));
     });
