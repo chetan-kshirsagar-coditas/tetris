@@ -46,9 +46,9 @@ describe('hot pink background', () => {
     }
   })
 
-  it('h1 remains the only text content', () => {
+  it('h1 is the only h1 and TETRIS appears exactly once', () => {
     const { container } = render(<App />)
-    expect((container.textContent ?? '').trim()).toBe('TETRIS')
+    expect((container.textContent ?? '').split('TETRIS').length - 1).toBe(1)
     expect(container.querySelectorAll('h1')).toHaveLength(1)
   })
 

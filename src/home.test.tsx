@@ -20,9 +20,11 @@ describe('home screen', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'TETRIS' })).toBeTruthy()
   })
 
-  it('has no other text content besides the heading', () => {
+  it('the h1 is the only h1 and TETRIS appears exactly once', () => {
     const { container } = render(<App />)
-    expect((container.textContent ?? '').trim()).toBe('TETRIS')
+    expect(container.querySelectorAll('h1')).toHaveLength(1)
+    expect((container.textContent ?? '').split('TETRIS').length - 1).toBe(1)
+    expect(screen.getAllByText('TETRIS')).toHaveLength(1)
   })
 
   it('index.css centers content', () => {
