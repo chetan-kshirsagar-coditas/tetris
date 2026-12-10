@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { loadConfig } from '../_lib/config.js'
+import { loadConfig, logConfigError } from '../_lib/config.js'
 import { TX_COOKIE, isSecureRedirect, serializeCookie } from '../_lib/cookies.js'
 import { codeChallengeS256, generateCodeVerifier, generateState } from '../_lib/pkce.js'
 import { buildAuthorizeUrl } from '../_lib/potato.js'
@@ -17,7 +17,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   let cfg
   try {
     cfg = loadConfig(process.env)
-  } catch {
+  } catch (e) {
+    logConfigError(e)
     res.writeHead(500, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
     res.end(JSON.stringify({ error: 'server_error' }))
     return

@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { loadConfig } from '../_lib/config.js'
+import { loadConfig, logConfigError } from '../_lib/config.js'
 import { SESSION_COOKIE, TX_COOKIE, clearCookie, isSecureRedirect, parseCookies, serializeCookie } from '../_lib/cookies.js'
 import { exchangeCode, verifyIdToken } from '../_lib/potato.js'
 import { seal, unseal } from '../_lib/seal.js'
@@ -27,7 +27,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   let cfg
   try {
     cfg = loadConfig(process.env)
-  } catch {
+  } catch (e) {
+    logConfigError(e)
     redirect(res, FAILED, [clearCookie(TX_COOKIE, true)])
     return
   }
