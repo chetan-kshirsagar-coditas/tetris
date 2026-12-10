@@ -1,5 +1,5 @@
 import { createPublicKey, createVerify } from 'node:crypto'
-import type { Config } from './config'
+import type { Config } from './config.js'
 
 export class PotatoError extends Error {
   constructor(message: string) {

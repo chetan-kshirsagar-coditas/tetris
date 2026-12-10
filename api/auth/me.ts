@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { loadConfig } from '../_lib/config'
-import { SESSION_COOKIE, parseCookies } from '../_lib/cookies'
-import { unseal } from '../_lib/seal'
+import { loadConfig } from '../_lib/config.js'
+import { SESSION_COOKIE, parseCookies } from '../_lib/cookies.js'
+import { unseal } from '../_lib/seal.js'
 
 function send(res: ServerResponse, status: number, body: unknown, extra: Record<string, string> = {}): void {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra })

@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { loadConfig } from '../_lib/config'
-import { SESSION_COOKIE, clearCookie, isSecureRedirect, parseCookies } from '../_lib/cookies'
-import { revokeSession } from '../_lib/potato'
-import { unseal } from '../_lib/seal'
+import { loadConfig } from '../_lib/config.js'
+import { SESSION_COOKIE, clearCookie, isSecureRedirect, parseCookies } from '../_lib/cookies.js'
+import { revokeSession } from '../_lib/potato.js'
+import { unseal } from '../_lib/seal.js'
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (req.method !== 'POST') {

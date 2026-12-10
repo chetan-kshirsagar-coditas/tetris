@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { loadConfig } from '../_lib/config'
-import { SESSION_COOKIE, TX_COOKIE, clearCookie, isSecureRedirect, parseCookies, serializeCookie } from '../_lib/cookies'
-import { exchangeCode, verifyIdToken } from '../_lib/potato'
-import { seal, unseal } from '../_lib/seal'
+import { loadConfig } from '../_lib/config.js'
+import { SESSION_COOKIE, TX_COOKIE, clearCookie, isSecureRedirect, parseCookies, serializeCookie } from '../_lib/cookies.js'
+import { exchangeCode, verifyIdToken } from '../_lib/potato.js'
+import { seal, unseal } from '../_lib/seal.js'
 
 const SESSION_MAX_AGE_SEC = 604800
 const FAILED = '/?login=failed'

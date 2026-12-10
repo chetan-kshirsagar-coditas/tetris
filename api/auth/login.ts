@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { loadConfig } from '../_lib/config'
-import { TX_COOKIE, isSecureRedirect, serializeCookie } from '../_lib/cookies'
-import { codeChallengeS256, generateCodeVerifier, generateState } from '../_lib/pkce'
-import { buildAuthorizeUrl } from '../_lib/potato'
-import { seal } from '../_lib/seal'
+import { loadConfig } from '../_lib/config.js'
+import { TX_COOKIE, isSecureRedirect, serializeCookie } from '../_lib/cookies.js'
+import { codeChallengeS256, generateCodeVerifier, generateState } from '../_lib/pkce.js'
+import { buildAuthorizeUrl } from '../_lib/potato.js'
+import { seal } from '../_lib/seal.js'
 
 const TX_MAX_AGE_SEC = 600
 
