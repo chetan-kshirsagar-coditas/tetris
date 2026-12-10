@@ -18,21 +18,30 @@ const rules = (sel: RegExp) => {
   return out
 }
 
-const ORANGE = /(^|[\s:])(orange|darkorange|#ffa500|#ff9800|#ff8c00|#f90|#ff9900|rgb\(\s*255\s*,\s*1[0-9]{2}\s*,\s*0\s*\)|hsl\(\s*(3\d|4\d)(deg)?\s*,)/i
+const PINK = /^(hotpink|#ff69b4|rgb\(\s*255\s*,\s*105\s*,\s*180\s*\))$/i
+const ORANGE = /(^|[\s:])(orange|darkorange|#ffa500|#ff9800|#ff8c00|#f90|#ff9900)(\s|;|$)/i
+const ANY_PINK = /pink|#ff69b4|#ffc0cb|#ff1493|#ffb6c1|rgb\(\s*255\s*,\s*105/i
 
 const bgDecl = (body: string) =>
   [...body.matchAll(/background(?:-color)?\s*:\s*([^;]+)/gi)].map((m) => m[1].trim())
+const colorDecl = (body: string) =>
+  [...body.matchAll(/(?:^|[;\s])color\s*:\s*([^;]+)/gi)].map((m) => m[1].trim())
 
-describe('orange background', () => {
-  it('body or html declares an orange background', () => {
+describe('hot pink background', () => {
+  it('body or html declares a hot pink background', () => {
     const decls = rules(/^(body|html|:root)$/).flatMap(bgDecl)
-    expect(decls.some((d) => ORANGE.test(' ' + d))).toBe(true)
+    expect(decls.some((d) => PINK.test(d))).toBe(true)
+  })
+
+  it('orange is no longer declared as a background', () => {
+    const decls = rules(/^(body|html|:root|main)$/).flatMap(bgDecl)
+    expect(decls.some((d) => ORANGE.test(' ' + d))).toBe(false)
   })
 
   it('main does not override the background with another colour', () => {
     for (const body of rules(/^main$/)) {
       for (const d of bgDecl(body)) {
-        expect(/^(transparent|none|inherit)$/i.test(d) || ORANGE.test(' ' + d)).toBe(true)
+        expect(/^(transparent|none|inherit)$/i.test(d) || PINK.test(d)).toBe(true)
       }
     }
   })
@@ -40,12 +49,14 @@ describe('orange background', () => {
   it('h1 remains the only text content', () => {
     const { container } = render(<App />)
     expect((container.textContent ?? '').trim()).toBe('TETRIS')
+    expect(container.querySelectorAll('h1')).toHaveLength(1)
   })
 
-  it('heading text colour is not orange', () => {
+  it('heading and main text colour are not pink and body stays #1a1a1a', () => {
     for (const body of rules(/^(h1|main|body)$/)) {
-      const colors = [...body.matchAll(/(?:^|[;\s])color\s*:\s*([^;]+)/gi)].map((m) => m[1])
-      for (const c of colors) expect(ORANGE.test(' ' + c)).toBe(false)
+      for (const c of colorDecl(body)) expect(ANY_PINK.test(c)).toBe(false)
     }
+    const bodyColors = rules(/^body$/).flatMap(colorDecl)
+    expect(bodyColors).toContain('#1a1a1a')
   })
 })
