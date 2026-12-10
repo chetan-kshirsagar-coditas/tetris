@@ -24,3 +24,15 @@ Login goes through Potato. Copy `.env.example` to `.env` (gitignored, never comm
 1. `cp .env.example .env` and fill in the values.
 2. `npm run dev`, then open http://localhost:5173.
 3. A Vite dev plugin serves the `api/auth` handlers: `GET /auth/login` (start login), `GET /auth/callback`, `GET /auth/me` and `POST /auth/logout`. `.env` is read once when the dev server starts; its values are passed to the handlers via `process.env`.
+
+## Private registry (Sunset UI) and CI
+
+`@coditas-ai/sunset-ui` is served from a private registry. The committed `.npmrc` only names the registry for the `@coditas-ai` scope; the auth token lives in your home `~/.npmrc` and is never committed.
+
+Vercel and other CI must set the install command to:
+
+```
+sh scripts/npm-login.sh && npm ci
+```
+
+and must define the secret `NPM_THERIXAI_PASSWORD` (the password of the read-only `ci-reader` account). The script reads it only from that environment variable.
