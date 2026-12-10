@@ -18,8 +18,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   try {
     cfg = loadConfig(process.env)
   } catch {
-    res.writeHead(302, { Location: '/?login=failed', 'Cache-Control': 'no-store' })
-    res.end()
+    res.writeHead(500, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+    res.end(JSON.stringify({ error: 'server_error' }))
     return
   }
   const verifier = generateCodeVerifier()
