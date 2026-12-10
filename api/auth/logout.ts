@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { loadConfig } from '../_lib/config.js'
+import { loadConfig, logConfigError } from '../_lib/config.js'
 import { SESSION_COOKIE, clearCookie, isSecureRedirect, parseCookies } from '../_lib/cookies.js'
 import { revokeSession } from '../_lib/potato.js'
 import { unseal } from '../_lib/seal.js'
@@ -21,7 +21,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     if (s && typeof s.accessToken === 'string' && typeof s.refreshToken === 'string') {
       await revokeSession(cfg, s.accessToken, s.refreshToken)
     }
-  } catch {
+  } catch (e) {
+    logConfigError(e)
     /* always clear the session */
   }
   res.writeHead(200, {

@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { loadConfig } from '../_lib/config.js'
+import { loadConfig, logConfigError } from '../_lib/config.js'
 import { SESSION_COOKIE, parseCookies } from '../_lib/cookies.js'
 import { unseal } from '../_lib/seal.js'
 
@@ -16,7 +16,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   let secret: string
   try {
     secret = loadConfig(process.env).sessionSecret
-  } catch {
+  } catch (e) {
+    logConfigError(e)
     send(res, 401, { error: 'unauthorized' })
     return
   }

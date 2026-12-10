@@ -40,3 +40,8 @@ export function loadConfig(env: Env): Config {
     sessionSecret,
   }
 }
+
+// Server-side only. ConfigError messages name missing variables, never their values.
+export function logConfigError(e: unknown): void {
+  console.error('[potato] configuration error:', e instanceof ConfigError ? e.message : 'unexpected error')
+}
