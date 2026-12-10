@@ -1,0 +1,37 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { loadConfig } from '../_lib/config'
+import { TX_COOKIE, isSecureRedirect, serializeCookie } from '../_lib/cookies'
+import { codeChallengeS256, generateCodeVerifier, generateState } from '../_lib/pkce'
+import { buildAuthorizeUrl } from '../_lib/potato'
+import { seal } from '../_lib/seal'
+
+const TX_MAX_AGE_SEC = 600
+
+export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET')
+    res.writeHead(405)
+    res.end()
+    return
+  }
+  let cfg
+  try {
+    cfg = loadConfig(process.env)
+  } catch {
+    res.writeHead(302, { Location: '/?login=failed', 'Cache-Control': 'no-store' })
+    res.end()
+    return
+  }
+  const verifier = generateCodeVerifier()
+  const state = generateState()
+  const tx = seal({ state, verifier }, cfg.sessionSecret)
+  res.writeHead(302, {
+    Location: buildAuthorizeUrl(cfg, state, codeChallengeS256(verifier)),
+    'Set-Cookie': serializeCookie(TX_COOKIE, tx, {
+      maxAgeSec: TX_MAX_AGE_SEC,
+      secure: isSecureRedirect(cfg.redirectUri),
+    }),
+    'Cache-Control': 'no-store',
+  })
+  res.end()
+}
