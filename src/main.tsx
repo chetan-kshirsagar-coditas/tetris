@@ -1,10 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { SunsetProvider } from '@coditas-ai/sunset-ui'
+import '@coditas-ai/sunset-ui/styles.css'
+import '@coditas-ai/sunset-ui/base.css'
 import App from './App'
-import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <SunsetProvider theme="light">
+      <App />
+    </SunsetProvider>
   </StrictMode>,
 )

@@ -1,11 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { execSync } from 'node:child_process'
 import App from './App'
-
-const css = () => readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8')
 
 describe('home screen', () => {
   it('renders exactly one h1 with text TETRIS', () => {
@@ -25,16 +21,6 @@ describe('home screen', () => {
     expect(container.querySelectorAll('h1')).toHaveLength(1)
     expect((container.textContent ?? '').split('TETRIS').length - 1).toBe(1)
     expect(screen.getAllByText('TETRIS')).toHaveLength(1)
-  })
-
-  it('index.css centers content', () => {
-    const c = css()
-    expect(c).toMatch(/text-align\s*:\s*center|justify-content\s*:\s*center|place-(items|content)\s*:\s*center|margin\s*:[^;]*auto/)
-  })
-
-  it('index.css does not hide the heading', () => {
-    const c = css()
-    expect(c).not.toMatch(/display\s*:\s*none|visibility\s*:\s*hidden/)
   })
 })
 
