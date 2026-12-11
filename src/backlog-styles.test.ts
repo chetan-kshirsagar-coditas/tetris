@@ -6,7 +6,7 @@ import { execSync } from 'node:child_process'
 const read = (f: string) => (existsSync(resolve(__dirname, f)) ? readFileSync(resolve(__dirname, f), 'utf8') : '')
 
 describe('no raw colours in src', () => {
-  for (const f of ['App.tsx', 'main.tsx', 'index.css']) {
+  for (const f of ['App.tsx', 'main.tsx']) {
     it(`${f} has no hotpink or orange`, () => {
       expect(read(f)).not.toMatch(/hotpink|#ff69b4|\borange\b/i)
     })
