@@ -62,5 +62,7 @@ describe('main.tsx stylesheet imports', () => {
     for (const t of ['lime', 'outfit', 'violet']) {
       expect(s).not.toMatch(new RegExp(`sunset-ui/themes/${t}`))
     }
+    const importLines = s.split(/\r?\n/).filter((l) => /^\s*import\b/.test(l))
+    for (const line of importLines) expect(line.toLowerCase()).not.toMatch(/lime|outfit|violet/)
   })
 })
