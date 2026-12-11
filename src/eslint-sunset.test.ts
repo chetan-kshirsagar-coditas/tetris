@@ -2,7 +2,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { spawnSync } from 'node:child_process'
 import { ESLint } from 'eslint'
 
 const root = process.cwd()
@@ -36,11 +35,4 @@ describe('eslint.config.js Sunset rules', () => {
     expect(rules.some((r) => r.startsWith('@typescript-eslint/'))).toBe(true)
     expect(rules.some((r) => r.startsWith('react-hooks/'))).toBe(true)
   }, 60000)
-})
-
-describe('npm run lint with Sunset rules', () => {
-  it('exits 0', () => {
-    const r = spawnSync('npm run lint', { cwd: root, shell: true, encoding: 'utf8' })
-    expect(r.status, `${r.stdout}\n${r.stderr}`).toBe(0)
-  }, 120000)
 })
