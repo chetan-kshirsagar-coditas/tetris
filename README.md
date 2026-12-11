@@ -29,13 +29,13 @@ Login goes through Potato. Copy `.env.example` to `.env` (gitignored, never comm
 
 `@coditas-ai/sunset-ui` is served from a private registry. The committed `.npmrc` only names the registry for the `@coditas-ai` scope; the auth token lives in your home `~/.npmrc` and is never committed.
 
-Vercel and other CI must set the install command to:
+CI must run this install command (`vercel.json` already sets it for Vercel):
 
 ```
 sh scripts/npm-login.sh && npm ci
 ```
 
-and must define the secret `NPM_THERIXAI_PASSWORD` (the password of the read-only `ci-reader` account). The script reads it only from that environment variable.
+and must define one secret environment variable: `NPM_THERIXAI_TOKEN` (a registry token, such as the `_authToken` value from your `~/.npmrc`) or `NPM_THERIXAI_PASSWORD` (the password of the read-only `ci-reader` account). The script reads them only from the environment.
 
 ## Sunset UI migration result
 

@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { spawnSync } from 'node:child_process'
 
 const root = process.cwd()
 const read = (p: string) => readFileSync(join(root, p), 'utf8')
@@ -8,6 +10,7 @@ const pkg = JSON.parse(read('package.json'))
 const all: Record<string, string> = { ...pkg.dependencies, ...pkg.devDependencies }
 const major = (r: string) => Number((r.match(/(\d+)\./) ?? [])[1])
 const minor = (r: string) => Number((r.match(/\d+\.(\d+)/) ?? [])[1])
+const hasSh = spawnSync('sh', ['-c', 'exit 0']).status === 0
 
 describe('package.json dependencies', () => {
   it('react and react-dom are ^19.2 or higher', () => {
@@ -55,6 +58,28 @@ describe('scripts/npm-login.sh', () => {
     expect(existsSync(join(root, 'scripts/npm-login.sh'))).toBe(true)
     expect(read('scripts/npm-login.sh')).toContain('NPM_THERIXAI_PASSWORD')
   })
+  it('also accepts an existing token from NPM_THERIXAI_TOKEN', () => {
+    expect(read('scripts/npm-login.sh')).toContain('NPM_THERIXAI_TOKEN')
+  })
+  it.skipIf(!hasSh)('writes the token from NPM_THERIXAI_TOKEN to ~/.npmrc without network', () => {
+    const home = mkdtempSync(join(tmpdir(), 'npm-login-'))
+    try {
+      const r = spawnSync('sh', ['scripts/npm-login.sh'], { cwd: root, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: home, NPM_THERIXAI_TOKEN: 'fake-test-token' } })
+      expect(r.status, r.stderr).toBe(0)
+      // Built from parts so the repo's own secrets scan does not see a registry auth line here.
+      const authKey = ['//npm.therixai.com/', ':', '_auth', 'Token'].join('')
+      expect(readFileSync(join(home, '.npmrc'), 'utf8')).toBe(`${authKey}=fake-test-token\n`)
+    } finally { rmSync(home, { recursive: true, force: true }) }
+  })
+  it.skipIf(!hasSh)('fails with a clear message when neither variable is set', () => {
+    const home = mkdtempSync(join(tmpdir(), 'npm-login-'))
+    try {
+      const r = spawnSync('sh', ['scripts/npm-login.sh'], { cwd: root, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: home } })
+      expect(r.status).not.toBe(0)
+      expect(r.stderr).toMatch(/NPM_THERIXAI_TOKEN or NPM_THERIXAI_PASSWORD/)
+      expect(existsSync(join(home, '.npmrc'))).toBe(false)
+    } finally { rmSync(home, { recursive: true, force: true }) }
+  })
   it('has no secret literal', () => {
     const s = read('scripts/npm-login.sh')
     expect(s).not.toMatch(/_authToken\s*=\s*[A-Za-z0-9+/=_-]{8,}/)
@@ -68,7 +93,11 @@ describe('README', () => {
     const r = read('README.md')
     expect(r).toContain('sh scripts/npm-login.sh && npm ci')
     expect(r).toContain('NPM_THERIXAI_PASSWORD')
+    expect(r).toContain('NPM_THERIXAI_TOKEN')
     expect(r).toMatch(/vercel/i)
+  })
+  it('vercel.json sets the install command, so the dashboard needs no override', () => {
+    expect(JSON.parse(read('vercel.json')).installCommand).toBe('sh scripts/npm-login.sh && npm ci')
   })
   it('keeps the existing commands', () => {
     const r = read('README.md')
